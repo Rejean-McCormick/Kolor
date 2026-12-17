@@ -14,7 +14,9 @@ import sys
 import threading
 import tkinter as tk
 from pathlib import Path
-from tkinter import filedialog, messagebox, ttk, colorchooser
+from tkinter import filedialog, messagebox, ttk, colorchooser, simpledialog
+import json
+from education_artifact import artifact as education_artifact
 from PIL import Image, ImageDraw, ImageTk
 from kolor_studio_core import (
     ROOT,BRAND,roles,prompt_role,load_state,process_sheet,choose_variant,
@@ -277,6 +279,7 @@ class Studio(tk.Tk):
             command=self._approve,anchor='w',bg=WHITE,fg=DARK,activebackground=WHITE,
             selectcolor=WHITE,font=('Segoe UI',10)).pack(fill='x',padx=pad,pady=3)
         self.btn(right,'Exporter pour Kolor / Kontexte',self._export,primary=True).pack(fill='x',padx=pad,pady=3)
+        self.btn(right,self.msg('Production pour Ékole','Education candidate for Ekole'),self._education_export).pack(fill='x',padx=pad,pady=3)
         self.btn(right,'Ouvrir le dossier du projet',lambda:launch_folder(self.project)).pack(fill='x',padx=pad,pady=(3,9))
 
     def _fill_roles(self):
@@ -556,6 +559,21 @@ class Studio(tk.Tk):
                     self.status.set(self.T('Série terminée. Vérifie les planches et sélectionne une pose par rôle.'))
         except queue.Empty:pass
         if self.winfo_exists():self.after(100,self._poll)
+
+    def _education_export(self):
+        prompt=self.msg("Explique les couleurs choisies et leur utilité. Aucun nom réel ni renseignement personnel.",
+                        "Explain your colour choices and their purpose. No real name or personal information.")
+        reason=simpledialog.askstring("Ékole",prompt,parent=self)
+        if reason is None:return
+        try:
+            style=self._current_style()
+            data=education_artifact(style["palette_id"],reason,style["couleurs_libres"])
+            dest=filedialog.asksaveasfilename(parent=self,defaultextension=".json",initialfile="kolor-ekole.json",filetypes=[("JSON","*.json")])
+            if not dest:return
+            with open(dest,"x",encoding="utf-8") as f:json.dump(data,f,ensure_ascii=False,indent=2)
+            messagebox.showinfo("Ékole",self.msg("Production candidate enregistrée. Importe-la dans ton activité Ékole.","Candidate saved. Import it into your Ekole activity."),parent=self)
+        except Exception as e:
+            messagebox.showerror("Ékole",str(e),parent=self)
 
     def _export(self):
         try:

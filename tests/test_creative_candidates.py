@@ -50,8 +50,8 @@ class CreativeCandidateTests(unittest.TestCase):
             native = Path('images/roles_natifs/pecheur.png')
             (exports / native).parent.mkdir(parents=True)
             (exports / native).write_bytes(b'native png')
-            records = [{'visual_id': 'role-pecheur', 'chemin': str(relative),
-                        'chemin_natif': str(native), 'statut': 'a_verifier',
+            records = [{'visual_id': 'role-pecheur', 'chemin': relative.as_posix(),
+                        'chemin_natif': native.as_posix(), 'statut': 'a_verifier',
                         'variante': 1, 'palette_id': 'pastel', 'skin_tone_id': 'bronze'}]
             catalogue = [{'id': 'pecheur', 'nom': 'Pêcheur', 'visual_id': 'role-pecheur'}]
             result = creative_asset_candidates(exports, records, catalogue)
