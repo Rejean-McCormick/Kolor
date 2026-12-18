@@ -27,8 +27,12 @@ from kolor_palette import load_palettes, get_style_colors, recolor, EDITABLE_CHA
 from kolor_i18n import (translate, role_name, detail_name, preset_name,
                         get_language, set_language)
 
-BG='#F3F7F6'; WHITE='#FFFFFF'; DARK='#173D39'; MUTED='#64807C'; LINE='#D7E6E2'
-PALE= '#E8F2F0'; ORANGE='#F4B650'; PROJECT=ROOT/'projet'
+# Generated Facet appearance, independent from creative role palettes.
+_FACET=json.loads((ROOT/'facet-tokens.json').read_text(encoding='utf-8'))
+_THEME=_FACET['themes']['light']
+BRAND=_FACET['brand']['primary']
+BG=_THEME['canvas']; WHITE=_THEME['surface']; DARK=_THEME['text']; MUTED=_THEME['muted']; LINE=_THEME['line']
+PALE=_THEME['selection']; ORANGE=_THEME['status']['warning']; PROJECT=ROOT/'projet' 
 
 
 def launch_folder(path:Path):
@@ -109,7 +113,7 @@ class Studio(tk.Tk):
     def btn(self,parent,text,command,primary=False,**kwargs):
         return tk.Button(parent,text=self.T(text),command=command,font=('Segoe UI Semibold',10),
                 bg=BRAND if primary else PALE,fg='white' if primary else BRAND,
-                activebackground='#135450' if primary else '#D8EAE6',
+                activebackground=_FACET['brand']['pressed'] if primary else PALE,
                 activeforeground='white' if primary else BRAND,relief='flat',cursor='hand2',
                 padx=11,pady=9,borderwidth=0,**kwargs)
 
