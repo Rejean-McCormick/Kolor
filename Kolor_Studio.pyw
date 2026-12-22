@@ -12,6 +12,7 @@ import random
 import subprocess
 import sys
 import threading
+import webbrowser
 import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk, colorchooser, simpledialog
@@ -117,6 +118,16 @@ class Studio(tk.Tk):
                 activeforeground='white' if primary else BRAND,relief='flat',cursor='hand2',
                 padx=11,pady=9,borderwidth=0,**kwargs)
 
+    def _open_wormhole(self, event=None):
+        try:
+            if webbrowser.open_new_tab("http://127.0.0.1:47653/"):
+                return "break"
+        except (OSError, webbrowser.Error):
+            pass
+        messagebox.showwarning("Wormhole", self.msg("Impossible d’ouvrir le navigateur par défaut.",
+                                               "Could not open the default browser."), parent=self)
+        return "break"
+
     def _create_ui(self):
         header=tk.Frame(self,bg=BRAND,height=84)
         header.pack(side='top',fill='x');header.pack_propagate(False)
@@ -125,9 +136,18 @@ class Studio(tk.Tk):
             logo=Image.open(logo_file).convert('RGBA')
             logo.thumbnail((128,52))
             self.header_logo=ImageTk.PhotoImage(logo)
-            tk.Label(header,image=self.header_logo,bg=BRAND).pack(side='left',padx=(22,10),pady=8)
         else:
-            tk.Label(header,text='Kolor',font=('Segoe UI',25,'bold'),bg=BRAND,fg='white').pack(side='left',padx=20)
+            self.header_logo=None
+        label=self.msg("Ouvrir Wormhole", "Open Wormhole")
+        wormhole=tk.Button(header, image=self.header_logo, compound='top',
+                          text=label if self.header_logo else "Kolor\n"+label, command=self._open_wormhole,
+                          cursor='hand2', takefocus=True, font=('Segoe UI',9,'bold'),
+                          bg=BRAND, fg='white', activebackground=_FACET['brand']['pressed'],
+                          activeforeground='white', relief='flat', borderwidth=0,
+                          highlightbackground=BRAND, highlightcolor='white', highlightthickness=2,
+                          padx=2, pady=1)
+        wormhole.bind("<Return>", self._open_wormhole)
+        wormhole.pack(side='left',padx=(20,8),pady=2)
         tk.Label(header,text=self.T('STUDIO · FABRIQUE DE PERSONNAGES'),font=('Segoe UI',12,'bold'),
                 bg=BRAND,fg='white').pack(side='left',padx=8)
         self.progress_label=tk.Label(header,text=self.msg('38 rôles · 4 poses chacun',
